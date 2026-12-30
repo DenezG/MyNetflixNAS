@@ -1,0 +1,37 @@
+services:
+  aurral:
+    image: ghcr.io/lklynet/aurral:nightly
+    container_name: aurral
+    restart: unless-stopped
+    # Contournements appliqués au démarrage (valeurs en dur dans Aurral 3.3.0) :
+    #  - limite de requêtes par IP : 5000 -> 50000 / 15 min
+    #  - téléchargements simultanés des playlists : max 3 -> max 8
+    # Si une mise à jour change le code, le sed ne fait rien et Aurral démarre normalement.
+    entrypoint: ["tini", "-s", "--", "sh", "-c", "cd /app/backend/dist && sed -i -e 's/limit:5e3}/limit:5e4}/' server.mjs; sed -i -e 's/Math.min(3,Math.floor(n)):2/Math.min(8,Math.floor(n)):2/' -e 's/V=1,H=3,/V=1,H=8,/' *.mjs; cd /app && exec docker-entrypoint.sh node --max-semi-space-size=4 --optimize-for-size backend/dist/server.mjs"]
+    environment:
+      - PUID=${PUID}
+      - PGID=${PGID}
+      - TZ=${TZ}
+      - LIBRARY_FOLDER=/data/aurral
+      # slskd annonce ses fichiers sous /downloads ; chez Aurral ils sont sous /data/Downloads/slskd/complete
+      - PATH_MAPPINGS=slskd|/downloads|/data/Downloads/slskd/complete
+      - AURRAL_PUBLIC_URL=https://music.domaine.fr
+    volumes:
+      - ${DOCKER_ROOT}/aurral/config:/config           # base, réglages, comptes : à sauvegarder
+      # Montage parent commun : bibliothèque (/data/aurral) + téléchargements slskd sur le même montage
+      # => l'import est un simple déplacement, instantané.
+      - ${MEDIA_ROOT}:/data
+    ports:
+      - "${LAN_IP}:3001:3001"
+      - "${TS_IP}:3001:3001"   # Tailscale
+    networks:
+      - media
+    logging: &logging
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+networks:
+  media:
+    external: true

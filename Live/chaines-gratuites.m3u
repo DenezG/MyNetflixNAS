@@ -1,0 +1,45 @@
+#EXTM3U
+#EXTINF:-1 tvg-chno="1" tvg-id="Arte.fr" tvg-name="arte" tvg-logo="https://i.imgur.com/ecXMjNl.png" group-title="National",arte
+https://artesimulcast.akamaized.net/hls/live/2031003/artelive_fr/index.m3u8
+#EXTINF:-1 tvg-chno="2" tvg-id="France24.fr" tvg-name="France 24" tvg-logo="https://i.imgur.com/u8N6uoj.png" group-title="National",France 24
+https://live.france24.com/hls/live/2037179-b/F24_FR_HI_HLS/master_5000.m3u8
+#EXTINF:-1 tvg-chno="3" tvg-id="" tvg-name="France 24 English" tvg-logo="https://i.imgur.com/u8N6uoj.png" group-title="National",France 24 English
+https://live.france24.com/hls/live/2037218-b/F24_EN_HI_HLS/master_5000.m3u8
+#EXTINF:-1 tvg-chno="4" tvg-id="" tvg-name="Le Figaro TV" tvg-logo="https://i.imgur.com/a8RuRUQ.png" group-title="National",Le Figaro TV
+https://figarotv-live.freecaster.com/live/freecaster/figarotv.m3u8
+#EXTINF:-1 tvg-chno="5" tvg-id="" tvg-name="TV Monaco" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/4/4b/TVMonaco_2023.svg/960px-TVMonaco_2023.svg.png" group-title="National",TV Monaco
+https://production-fast-mcrtv.content.okast.tv/channels/2116dc08-1959-465d-857f-3619daefb66b/b702b2b9-aebd-436c-be69-2118f56f3d86/master.m3u8
+#EXTINF:-1 tvg-chno="6" tvg-id="" tvg-name="Africa 24" tvg-logo="https://africa24tv.com/wp-content/uploads/2021/09/logo.png" group-title="International",Africa 24
+https://africa24.vedge.infomaniak.com/livecast/ik:africa24/manifest.m3u8
+#EXTINF:-1 tvg-chno="7" tvg-id="" tvg-name="Africa 24 English" tvg-logo="https://africa24tv.com/wp-content/uploads/2023/12/logo-Africa24TVEnglish.png" group-title="International",Africa 24 English
+https://edge20.vedge.infomaniak.com/livecast/ik:africa24english/manifest.m3u8
+#EXTINF:-1 tvg-chno="8" tvg-id="" tvg-name="Africa 24 Sport" tvg-logo="https://i0.wp.com/africa24tv.com/wp-content/uploads/2023/12/LOGO-AFRICASPORT-4-HD-sans-fond.png?fit=512%2C107&ssl=1" group-title="International",Africa 24 Sport
+https://africa24.vedge.infomaniak.com/livecast/ik:africa24sport/manifest.m3u8
+#EXTINF:-1 tvg-chno="9" tvg-id="Tebeo.fr" tvg-name="Tébéo" tvg-logo="https://i.imgur.com/WdZWBEd.png" group-title="Locales",Tébéo
+https://tebeo.streamakaci.tv/tebeo/tebeo-multi/playlist.m3u8
+#EXTINF:-1 tvg-chno="10" tvg-id="VosgesTV.fr" tvg-name="Vosges TV" tvg-logo="https://i.imgur.com/7y7ancc.png" group-title="Locales",Vosges TV
+https://vosgestv.live-kd.com/live/vosgestv/vosgestv/playlist.m3u8
+#EXTINF:-1 tvg-chno="11" tvg-id="" tvg-name="TV7 Colmar" tvg-logo="https://i.imgur.com/kSdGi43.png" group-title="Locales",TV7 Colmar
+https://tv7.live-kd.com/live/tv7/livestream/playlist.m3u8
+#EXTINF:-1 tvg-chno="12" tvg-id="" tvg-name="TV3V" tvg-logo="https://i.ibb.co/X2yd0zL/logo-tv3v.jpg" group-title="Locales",TV3V
+https://tv3v.live-kd.com/live/tv3v/livestream/index.m3u8
+#EXTINF:-1 tvg-chno="13" tvg-id="viaMaTele.fr" tvg-name="viaMaTélé" tvg-logo="https://i.imgur.com/XVCV9rj.png" group-title="Locales",viaMaTélé
+https://5dd226f8f01e8.streamlock.net/via-matele-live/matelelive_1080/playlist.m3u8
+#EXTINF:-1 tvg-chno="14" tvg-id="TelePaese.fr" tvg-name="Télé Paese" tvg-logo="https://i.imgur.com/TLZsAKK.png" group-title="Locales",Télé Paese
+https://srv.webtvmanager.fr:3970/live/viatelepaeselive.m3u8
+#EXTINF:-1 tvg-chno="15" tvg-id="" tvg-name="Alpe d’Huez TV" tvg-logo="https://i.imgur.com/090tCQ5.png" group-title="Locales",Alpe d’Huez TV
+https://edge13.vedge.infomaniak.com/livecast/ik:adhtv/manifest.m3u8
+#EXTINF:-1 tvg-chno="16" tvg-id="" tvg-name="Brionnais TV" tvg-logo="https://i.imgur.com/y94bhqX.jpg" group-title="Locales",Brionnais TV
+https://stream2.mandarine.media/brionnaistv/brionnaistv/playlist.m3u8
+#EXTINF:-1 tvg-chno="17" tvg-id="" tvg-name="Cannes Lérins TV" tvg-logo="https://i.imgur.com/atlgnum.png" group-title="Locales",Cannes Lérins TV
+https://vdo2.pro-fhi.net:3628/live/uppodsfqlive.m3u8
+#EXTINF:-1 tvg-chno="18" tvg-id="" tvg-name="DBM TV" tvg-logo="https://i.imgur.com/ab6p2SW.png" group-title="Thématiques",DBM TV
+https://dbmtv.vedge.infomaniak.com/livecast/dbmtv/playlist.m3u8
+#EXTINF:-1 tvg-chno="19" tvg-id="" tvg-name="Générations TV" tvg-logo="https://i.imgur.com/NgBrDMe.png" group-title="Thématiques",Générations TV
+https://event.vedge.infomaniak.com/livecast/ik:generation-tv/manifest.m3u8
+#EXTINF:-1 tvg-chno="20" tvg-id="" tvg-name="Puissance TV" tvg-logo="https://pbs.twimg.com/profile_images/1274572654016675842/A6v8Qo_X_400x400.jpg" group-title="Thématiques",Puissance TV
+https://event.vedge.infomaniak.com/livecast/ik:puissancetelevision/manifest.m3u8
+#EXTINF:-1 tvg-chno="21" tvg-id="" tvg-name="Handicap TV" tvg-logo="https://i.imgur.com/vXbAeD0.png" group-title="Thématiques",Handicap TV
+https://srv.webtvmanager.fr:3697/stream/play.m3u8
+#EXTINF:-1 tvg-chno="22" tvg-id="" tvg-name="ILTV" tvg-logo="https://i.imgur.com/fVhrJHK.png" group-title="Thématiques",ILTV
+https://live.creacast.com/iltv/smil:iltv.smil/playlist.m3u8

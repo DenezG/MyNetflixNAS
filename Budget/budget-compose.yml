@@ -1,0 +1,39 @@
+# Actual Budget : accessible uniquement via Caddy, aucun port publié.
+# Overview Dash : le tag doit suivre la version d'Actual (26.12 <-> actual-server 26.12.x).
+services:
+  budget:
+    image: actualbudget/actual-server:latest
+    container_name: budget
+    restart: unless-stopped
+    volumes:
+      - ${DOCKER_ROOT}/actual-data:/data
+    networks:
+      - media
+
+  budget-dash:
+    image: ghcr.io/trastecc/actualbudget-overview-dash:26.12
+    container_name: budget-dash
+    restart: unless-stopped
+    ports:
+      - "${LAN_IP}:3011:3000"
+      - "${TS_IP}:3011:3000"
+    environment:
+      ACTUAL_SERVER_URL: http://budget:5006
+      ACTUAL_PASSWORD: ${ACTUAL_PASSWORD:?a remplir dans .env}
+      ACTUAL_SYNC_ID: ${ACTUAL_SYNC_ID:?a remplir dans .env}
+      DASH_PASSWORD: ${DASH_PASSWORD:?a remplir dans .env}
+      LOCALE: fr-FR
+      CURRENCY: EUR
+    security_opt:
+      - no-new-privileges:true
+    volumes:
+      - overview-data:/data
+    networks:
+      - media
+
+volumes:
+  overview-data:
+
+networks:
+  media:
+    external: true

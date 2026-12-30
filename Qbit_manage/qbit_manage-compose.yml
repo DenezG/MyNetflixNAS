@@ -1,0 +1,18 @@
+services:
+  qbit_manage:
+    image: ghcr.io/stuffanthings/qbit_manage:latest
+    container_name: qbit_manage
+    environment:
+      - TZ=Europe/Paris
+      - PUID=1000
+      - PGID=1000
+      - QBT_SCHEDULE=60          # toutes les 60 min
+      - QBT_CONFIG_DIR=/config
+      - QBT_WEB_SERVER=false
+    volumes:
+      - ${DOCKER_ROOT}/qbit_manage/config:/config
+      - ${MEDIA_ROOT}:/Media
+      - ${DOCKER_ROOT}/qbittorrent/config/qBittorrent/BT_backup:/BT_backup:ro
+    network_mode: "container:gluetun"   # accès localhost à qBittorrent (sans mot de passe)
+    restart: unless-stopped
+

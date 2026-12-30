@@ -1,0 +1,57 @@
+services:
+
+  uptime-kuma:
+    image: louislam/uptime-kuma:latest
+    container_name: uptime-kuma
+    restart: unless-stopped
+    volumes:
+      - ${DOCKER_ROOT}/uptime-kuma/data:/app/data
+    networks:
+      - media
+
+  # Glance n'a plus accès direct au socket Docker (= contrôle total du serveur).
+  # Ce proxy n'autorise que la lecture de la liste des conteneurs, via un socket Unix partagé.
+  glance-docker-proxy:
+    image: wollomatic/socket-proxy:1
+    container_name: glance-docker-proxy
+    restart: unless-stopped
+    user: "${PUID}:${DOCKER_GID}"   # DOCKER_GID : getent group docker
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges
+    network_mode: none
+    command:
+      - -proxysocketendpoint=/socket/docker.sock
+      - -proxysocketendpointfilemode=0660
+      - "-allowGET=^/(v[0-9.]+/)?(containers/json|_ping|version)"
+      - "-allowHEAD=^/(v[0-9.]+/)?_ping"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - ${DOCKER_ROOT}/glance-socket:/socket
+
+  glance:
+    image: glanceapp/glance:latest
+    container_name: glance
+    restart: unless-stopped
+    depends_on:
+      - glance-docker-proxy
+    environment:
+      - TZ=${TZ}
+      - SONARR_API_KEY=${SONARR_API_KEY}
+      - RADARR_API_KEY=${RADARR_API_KEY}
+      - JELLYFIN_API_KEY=${JELLYFIN_API_KEY}
+      - SEERR_API_KEY=${SEERR_API_KEY}
+      - WEATHER_LOCATION=${WEATHER_LOCATION}
+    volumes:
+      - ${DOCKER_ROOT}/glance:/app/config
+      # socket filtré (lecture seule de la liste des conteneurs), à la place de /var/run/docker.sock
+      - ${DOCKER_ROOT}/glance-socket:/var/run/glance-docker:ro
+    networks:
+      - media
+
+networks:
+  media:
+    driver: bridge
+    name: media

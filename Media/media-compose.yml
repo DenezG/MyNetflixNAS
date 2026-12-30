@@ -1,0 +1,191 @@
+services:
+
+  sonarr:
+    image: linuxserver/sonarr
+    container_name: sonarr
+    environment:
+      - PUID=${PUID}
+      - PGID=${PGID}
+      - TZ=${TZ}
+    volumes:
+      - ${DOCKER_ROOT}/sonarr:/config
+      - ${MEDIA_ROOT}:/Media
+    networks:
+      - media
+    restart: unless-stopped
+
+  radarr:
+    image: linuxserver/radarr
+    container_name: radarr
+    environment:
+      - PUID=${PUID}
+      - PGID=${PGID}
+      - TZ=${TZ}
+    volumes:
+      - ${DOCKER_ROOT}/radarr:/config
+      - ${MEDIA_ROOT}:/Media
+    networks:
+      - media
+    restart: unless-stopped
+
+  prowlarr:
+    image: linuxserver/prowlarr
+    container_name: prowlarr
+    dns:
+      - 1.1.1.1
+      - 1.0.0.1
+    environment:
+      - PUID=${PUID}
+      - PGID=${PGID}
+      - TZ=${TZ}
+    volumes:
+      - ${DOCKER_ROOT}/prowlarr:/config
+    networks:
+      - media
+    ports:
+      - ${LAN_IP}:9696:9696
+      - ${TS_IP}:9696:9696
+    restart: unless-stopped
+
+  seerr:
+    image: ghcr.io/seerr-team/seerr:latest
+    container_name: seerr
+    environment:
+      - PUID=${PUID}
+      - PGID=${PGID}
+      - TZ=${TZ}
+    volumes:
+      - ${DOCKER_ROOT}/seerr:/app/config
+      - ${MEDIA_ROOT}:/Media
+    networks:
+      - media
+    restart: unless-stopped
+
+  gluetun:
+    image: qmcgaw/gluetun
+    container_name: gluetun
+    cap_add:
+        - NET_ADMIN
+    devices:
+        - /dev/net/tun:/dev/net/tun
+    environment:
+      - VPN_SERVICE_PROVIDER=${VPN_SERVICE_PROVIDER}
+      - VPN_TYPE=${VPN_TYPE}
+      - WIREGUARD_PRIVATE_KEY=${WIREGUARD_PRIVATE_KEY}
+      - BLOCK_MALICIOUS=off
+      - OPENVPN_PROTOCOL=${OPENVPN_PROTOCOL}
+      - OPENVPN_USERNAME=${OPENVPN_USERNAME}
+      - OPENVPN_PASSWORD=${OPENVPN_PASSWORD}
+      - OPENVPN_CIPHERS=${OPENVPN_CIPHERS}
+      - PORT_FORWARD_ONLY=on
+      - VPN_PORT_FORWARDING=on
+      # 2 ports ouverts par ProtonVPN : le 1er pour qBittorrent, le 2e pour slskd (Soulseek)
+      - VPN_PORT_FORWARDING_PORTS_COUNT=2
+      - VPN_PORT_FORWARDING_UP_COMMAND=/bin/sh /slskd/scripts/gluetun-port-forward.sh {{PORTS}}
+      - TZ=${TZ}
+      - UPDATE_PERIOD=24h
+      - WIREGUARD_ADDRESSES=${WIREGUARD_ADDRESSES}
+      - SERVER_COUNTRIES=${SERVER_COUNTRIES}
+    volumes:
+      - ${DOCKER_ROOT}/gluetun:/gluetun
+      # Config slskd : le script y écrit le port Soulseek ouvert par ProtonVPN
+      - ${DOCKER_ROOT}/slskd:/slskd
+    ports:
+      - "${LAN_IP}:8080:8080"
+      - "${TS_IP}:8080:8080"   # Tailscale
+    networks:
+      media:
+        aliases:
+          - slskd        # Aurral et Caddy joignent slskd via http://slskd:5030
+    restart: unless-stopped
+
+  qbittorrent:
+    image: linuxserver/qbittorrent
+    container_name: qbittorrent
+    network_mode: "service:gluetun"
+    environment:
+      - PUID=${PUID}
+      - PGID=${PGID}
+      - TZ=${TZ}
+      - WEBUI_PORT=${QBITTORRENT_WEBUI_PORT}
+    volumes:
+      - ${DOCKER_ROOT}/qbittorrent/config:/config
+      - ${MEDIA_ROOT}:/Media
+      - ${DOCKER_ROOT}/qbittorrent/torrents:/torrents
+      - ${FARM_ROOT}:/Media/Downloads/farm
+    depends_on:
+        - gluetun
+    restart: unless-stopped
+
+  # Soulseek, piloté par Aurral (stack music). Passe par le VPN, comme qBittorrent.
+  slskd:
+    image: slskd/slskd:0.25.1
+    container_name: slskd
+    network_mode: "service:gluetun"
+    user: "${PUID}:${PGID}"
+    environment:
+      - TZ=${TZ}
+      - SLSKD_UMASK=002
+      - SLSKD_REMOTE_CONFIGURATION=true
+      - SLSKD_USERNAME=${SLSKD_WEB_USERNAME}
+      - SLSKD_PASSWORD=${SLSKD_WEB_PASSWORD}
+      - SLSKD_API_KEY=${SLSKD_API_KEY}
+      - SLSKD_SLSK_USERNAME=${SLSK_USERNAME}
+      - SLSKD_SLSK_PASSWORD=${SLSK_PASSWORD}
+      # Pas de SLSKD_SLSK_LISTEN_PORT : le port vient de slskd.yml, mis à jour par gluetun
+      - SLSKD_DOWNLOADS_DIR=/downloads
+      - SLSKD_INCOMPLETE_DIR=/incomplete
+      # Soulseek bannit les comptes qui ne partagent rien : on partage la bibliothèque Aurral, en lecture seule
+      - SLSKD_SHARED_DIR=/music
+    volumes:
+      - ${DOCKER_ROOT}/slskd:/app
+      - ${MEDIA_ROOT}/Downloads/slskd/complete:/downloads
+      - ${MEDIA_ROOT}/Downloads/slskd/incomplete:/incomplete
+      - ${MEDIA_ROOT}/aurral:/music:ro
+    depends_on:
+        - gluetun
+    restart: unless-stopped
+
+  jellyfin:
+    image: linuxserver/jellyfin
+    container_name: jellyfin
+    devices:
+      - /dev/dri:/dev/dri
+    group_add:
+      - "991"
+    environment:
+      - LIBVA_DRIVER_NAME=radeonsi
+      - PUID=${PUID}
+      - PGID=${PGID}
+      - TZ=${TZ}
+    volumes:
+      - ${DOCKER_ROOT}/jellyfin:/config
+      - ${MEDIA_ROOT}:/Media
+      - ${DOCKER_ROOT}/iptv:/iptv
+    networks:
+      - media
+    ports:
+      - "${LAN_IP}:8096:8096"
+      - "${TS_IP}:8096:8096"   # Tailscale
+    restart: unless-stopped
+
+  # Threadfin (suite maintenue de xTeVe) : playlist IPTV + guide TV pour Jellyfin
+  threadfin:
+    image: fyb3roptik/threadfin:latest
+    container_name: threadfin
+    ports:
+      - "${LAN_IP}:34400:34400"
+      - "${TS_IP}:34400:34400"   # Tailscale
+    environment:
+      - TZ=${TZ}
+    volumes:
+      - ${DOCKER_ROOT}/threadfin/conf:/home/threadfin/conf
+      - ${DOCKER_ROOT}/iptv:/playlist_live:ro
+    networks:
+      - media
+    restart: unless-stopped
+
+networks:
+  media:
+    driver: bridge
+    name: media

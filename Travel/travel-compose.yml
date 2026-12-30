@@ -1,0 +1,52 @@
+# AdventureLog : accessible uniquement via Caddy (trip.domaine.fr), aucun port publié
+name: adventurelog
+services:
+  adventurelog:
+    image: ghcr.io/seanmorley15/adventurelog:latest
+    container_name: adventurelog
+    restart: unless-stopped
+    stop_grace_period: 70s
+    env_file: stack.env
+    environment:
+      PGHOST: adventurelog-db
+      POSTGRES_DB: database
+      POSTGRES_USER: adventure
+      PORT: "3000"
+    volumes:
+      - ${DOCKER_ROOT}/adventurelog/media:/code/media/
+    networks:
+      - media
+      - interne
+    depends_on:
+      adventurelog-db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "python3 -c \"import urllib.request; urllib.request.urlopen('http://127.0.0.1:80/health')\""]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 120s
+
+  adventurelog-db:
+    image: postgis/postgis:16-3.5
+    container_name: adventurelog-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: database
+      POSTGRES_USER: adventure
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?}
+    volumes:
+      - ${DOCKER_ROOT}/adventurelog/postgres:/var/lib/postgresql/data/
+    networks:
+      - interne
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U adventure -d database"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+networks:
+  media:
+    external: true
+  interne:

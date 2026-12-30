@@ -1,0 +1,54 @@
+services:
+
+  romm:
+    image: rommapp/romm:latest
+    container_name: romm
+    restart: unless-stopped
+    environment:
+      - TZ=${TZ}
+      - DB_HOST=romm-db
+      - DB_NAME=romm
+      - DB_USER=romm-user
+      - DB_PASSWD=${ROMM_DB_PASSWD}
+      - ROMM_AUTH_SECRET_KEY=${ROMM_AUTH_SECRET_KEY}
+      - IGDB_CLIENT_ID=${IGDB_CLIENT_ID}
+      - IGDB_CLIENT_SECRET=${IGDB_CLIENT_SECRET}
+      - STEAMGRIDDB_API_KEY=${STEAMGRIDDB_API_KEY}
+    volumes:
+      - ${DOCKER_ROOT}/romm/resources:/romm/resources
+      - ${DOCKER_ROOT}/romm/redis:/redis-data
+      - ${DOCKER_ROOT}/romm/assets:/romm/assets
+      - ${DOCKER_ROOT}/romm/config:/romm/config
+      - ${MEDIA_ROOT}/Roms:/romm/library
+    depends_on:
+      romm-db:
+        condition: service_healthy
+        restart: true
+    networks:
+      - media
+
+  romm-db:
+    image: mariadb:latest
+    container_name: romm-db
+    restart: unless-stopped
+    environment:
+      - MARIADB_ROOT_PASSWORD=${ROMM_DB_ROOT_PASSWD}
+      - MARIADB_DATABASE=romm
+      - MARIADB_USER=romm-user
+      - MARIADB_PASSWORD=${ROMM_DB_PASSWD}
+    volumes:
+      - ${DOCKER_ROOT}/romm/mysql:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      start_period: 30s
+      start_interval: 10s
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - media
+
+networks:
+  media:
+    driver: bridge
+    name: media
