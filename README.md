@@ -36,7 +36,7 @@ Lancer depuis le serveur le `docker-compose.yml` avec Portainer et Caddy. Ensuit
 
 ## Hardware
 
-SSD for OS and server, HDD for medias
+SSD for OS and server, HDD for medias, HDD specialized for NAS like WD Red Plus.
 <img width="894" height="319" alt="image" src="https://github.com/user-attachments/assets/5443f523-c161-430e-b772-87b04b9af343" />
 
 processor i5 for transcodage is enough
@@ -50,6 +50,11 @@ PassMark ≈ 17,000 for a smooth single 4K transcode; ≈ 5,000 for 1080p.
 
 Un HP Prodesk mini serait idéale, il consomme peu et est plus adapté qu'un pc portable et dans des prix plus abordable.
 
+
+## OS
+
+Une fois le hardware acquis, le passer sur ubuntu server.
+Si le Nas est un pc portable, bien indiqué à l'os de pouvoir se fermer et continuer de fonctionner et de ne pas dépasser les 60% de batterie afin de ne pas l'user.
 
 ---
 
